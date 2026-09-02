@@ -64,7 +64,7 @@ export default function Step1Business() {
           <Label htmlFor="businessDescription" className="text-base font-semibold text-slate-800">
             What does your business do?
           </Label>
-          <p className="text-sm text-slate-500">Keep it brief — this is for context</p>
+          <p className="text-sm text-slate-500">Keep it brief (a short summary is perfect)</p>
           <Textarea
             id="businessDescription"
             placeholder="e.g., We sell handmade furniture to local customers..."

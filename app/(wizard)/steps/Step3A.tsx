@@ -21,7 +21,7 @@ type Values = z.infer<typeof schema>;
 export default function Step3A() {
   const { data, updateData, nextStep, prevStep } = useWizard();
 
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<Values>({
+  const { handleSubmit, setValue, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       logoReady: data.logoReady,
@@ -41,7 +41,7 @@ export default function Step3A() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-neutral-900">Get Found Online</h2>
-        <p className="text-neutral-500 mt-2">A great web presence sets the right first impression. Let's figure out what yours needs.</p>
+        <p className="text-neutral-500 mt-2">A great web presence sets the right first impression. Let&apos;s figure out what yours needs.</p>
       </div>
 
       <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-blue-800">

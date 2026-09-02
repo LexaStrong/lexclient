@@ -3,10 +3,10 @@
 import { useWizard } from "@/components/wizard/WizardContext";
 import { Button } from "@/components/ui/button";
 import { PrimaryGoal } from "@/types/submission";
-import { Globe, ShoppingCart, Smartphone, Blocks } from "lucide-react";
+import { Globe, ShoppingCart, Smartphone, Blocks, LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const goals: { id: PrimaryGoal; label: string; description: string; icon: any }[] = [
+const goals: { id: PrimaryGoal; label: string; description: string; icon: LucideIcon }[] = [
   {
     id: "brochure",
     label: "Get found online",
@@ -49,7 +49,7 @@ export default function Step2Goal() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-neutral-900">What's the Goal?</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-neutral-900">What&apos;s the Goal?</h2>
         <p className="text-neutral-500 mt-2">What do you want this project to help you achieve? Pick the one that fits best.</p>
       </div>
 

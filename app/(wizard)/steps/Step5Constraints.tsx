@@ -25,11 +25,11 @@ type Values = z.infer<typeof schema>;
 
 const budgetOptions = [
   "Under GH₵2,000",
-  "GH₵2,000–5,000",
-  "GH₵5,000–10,000",
-  "GH₵10,000–20,000",
+  "GH₵2,000 - GH₵5,000",
+  "GH₵5,000 - GH₵10,000",
+  "GH₵10,000 - GH₵20,000",
   "GH₵20,000+",
-  "I'm not sure yet — I need guidance",
+  "I'm not sure yet (need guidance)",
 ];
 
 export default function Step5Constraints() {
@@ -56,11 +56,11 @@ export default function Step5Constraints() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-neutral-900">Practical Constraints</h2>
-        <p className="text-neutral-500 mt-2">Honest timelines and budgets make everyone's life easier. These are kept confidential.</p>
+        <p className="text-neutral-500 mt-2">Honest timelines and budgets make everyone&apos;s life easier. These are kept confidential.</p>
       </div>
 
       <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-blue-800">
-        Budget ranges help us recommend the right solution for your situation — not the most expensive one. If you're unsure, select "I'm not sure yet" and we'll talk through options together.
+        Budget ranges help us recommend the right solution for your situation, not the most expensive one. If you&apos;re unsure, select &quot;I&apos;m not sure yet&quot; and we&apos;ll talk through options together.
       </div>
 
       <div className="space-y-6">
@@ -82,7 +82,7 @@ export default function Step5Constraints() {
                   if (checked) setValue("targetDate", "");
                 }}
               />
-              <Label htmlFor="dateFlexible" className="font-normal">I'm flexible — no fixed deadline</Label>
+              <Label htmlFor="dateFlexible" className="font-normal">I&apos;m flexible (no fixed deadline)</Label>
             </div>
           </div>
           {errors.targetDate && <p className="text-sm text-red-500">{errors.targetDate.message}</p>}

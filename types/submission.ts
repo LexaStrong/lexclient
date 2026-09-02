@@ -40,6 +40,8 @@ export type WizardData = {
 
   // Step 4: Branding
   hasLogo: string;
+  logoUrl?: string;
+  logoFileName?: string;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
@@ -95,6 +97,8 @@ export const initialWizardData: WizardData = {
   integrationDetails: "",
 
   hasLogo: "",
+  logoUrl: "",
+  logoFileName: "",
   primaryColor: "#000000",
   secondaryColor: "",
   accentColor: "",

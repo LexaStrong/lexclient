@@ -20,7 +20,7 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-const toolOptions = ["Excel or Google Sheets", "WhatsApp", "Paper or notebooks", "Another software", "Nothing — it's completely manual"];
+const toolOptions = ["Excel or Google Sheets", "WhatsApp", "Paper or notebooks", "Another software", "Nothing (completely manual)"];
 
 export default function Step3D() {
   const { data, updateData, nextStep, prevStep } = useWizard();
@@ -48,7 +48,7 @@ export default function Step3D() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-neutral-900">Automate or Manage Something</h2>
-        <p className="text-neutral-500 mt-2">The best internal tools are the ones that remove a specific pain. Let's identify yours.</p>
+        <p className="text-neutral-500 mt-2">The best internal tools are the ones that remove a specific pain. Let&apos;s identify yours.</p>
       </div>
 
       <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-blue-800">

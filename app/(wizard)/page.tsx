@@ -35,31 +35,44 @@ export default function WizardPage() {
     }
   };
 
+  const stepTitles: Record<number, string> = {
+    1: "Business Profile",
+    2: "Project Objective",
+    3: "Technical Scope",
+    4: "Brand & Aesthetic",
+    5: "Timeline & Budget",
+    6: "Contact Details",
+    7: "Review & Submit",
+  };
+
   return (
     <div className="w-full space-y-6">
       <div className="text-center mb-8">
-        <div className="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold tracking-wide uppercase mb-3">
-          Lextech Solutions
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900 text-slate-100 text-xs font-semibold tracking-wide uppercase mb-3 shadow-xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          Lextech Discovery Portal
         </div>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 font-heading">
-          Project Discovery
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900">
+          Let&apos;s shape your vision
         </h1>
-        <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-          Let's shape your vision. Answer a few questions to help us understand your needs before our first conversation.
+        <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-xl mx-auto leading-relaxed">
+          Answer a few quick questions to help us engineer the right solution for your business.
         </p>
       </div>
 
-      <div className="space-y-2 max-w-md mx-auto mb-8">
-        <div className="flex justify-between text-sm font-semibold text-slate-500 uppercase tracking-wider">
-          <span>Step {currentStep}</span>
-          <span>{Math.round((currentStep / totalSteps) * 100)}%</span>
+      <div className="space-y-2 max-w-md mx-auto mb-8 bg-white/60 p-4 rounded-2xl border border-slate-200/60 shadow-xs backdrop-blur-xs">
+        <div className="flex justify-between items-center text-xs font-semibold text-slate-600">
+          <span className="text-slate-900 font-bold">
+            Step {currentStep} of {totalSteps}: {stepTitles[currentStep] || ""}
+          </span>
+          <span className="text-blue-600 font-bold">{Math.round((currentStep / totalSteps) * 100)}%</span>
         </div>
-        <Progress value={(currentStep / totalSteps) * 100} className="h-2.5 rounded-full bg-slate-200" />
+        <Progress value={(currentStep / totalSteps) * 100} className="h-2 rounded-full bg-slate-100" />
       </div>
 
-      <Card className="p-6 md:p-10 shadow-2xl shadow-blue-900/5 border-white/60 bg-white/80 backdrop-blur-xl rounded-3xl relative overflow-hidden">
-        {/* Subtle inner highlight */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white/60 to-transparent pointer-events-none" />
+      <Card className="p-6 md:p-10 shadow-xl shadow-slate-900/5 border-slate-200/80 bg-white/95 backdrop-blur-xl rounded-2xl relative overflow-hidden">
+        {/* Subtle top accent border */}
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-500" />
         
         <div className="relative z-10">
           {renderStep()}
@@ -68,3 +81,4 @@ export default function WizardPage() {
     </div>
   );
 }
+

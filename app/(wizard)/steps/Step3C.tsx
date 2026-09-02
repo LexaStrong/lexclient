@@ -42,18 +42,18 @@ export default function Step3C() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-neutral-900">Run a Digital Product</h2>
-        <p className="text-neutral-500 mt-2">Building a product people log into is a serious undertaking. Let's scope it clearly.</p>
+        <p className="text-neutral-500 mt-2">Building a product people log into is a serious undertaking. Let&apos;s scope it clearly.</p>
       </div>
 
       <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-blue-800">
-        The single most important question for a digital product is: what does a user actually do inside it? Everything else — logins, payments, dashboards — depends on this core action. The clearer your answer, the more accurate our estimate.
+        The single most important question for a digital product is: what does a user actually do inside it? Everything else (logins, payments, dashboards) depends on this core action. The clearer your answer, the more accurate our estimate.
       </div>
 
       <div className="space-y-6">
         <div className="space-y-3">
           <Label className="text-base">Do users need accounts?</Label>
           <RadioGroup defaultValue={data.userAccounts} onValueChange={(val) => setValue("userAccounts", val)}>
-            {["Yes — one type of user", "Yes — multiple user types", "No — open access"].map(opt => (
+            {["Yes (one type of user)", "Yes (multiple user types)", "No (open access)"].map(opt => (
               <div key={opt} className="flex items-center space-x-2">
                 <RadioGroupItem value={opt} id={`users-${opt}`} />
                 <Label htmlFor={`users-${opt}`} className="font-normal">{opt}</Label>
@@ -78,7 +78,7 @@ export default function Step3C() {
 
         <div className="space-y-3">
           <Label htmlFor="coreAction" className="text-base">What is the core action a user takes inside the product?</Label>
-          <p className="text-sm text-neutral-500">Describe the main thing users do (e.g., "upload a document and receive a summary", "book appointments and manage their calendar")</p>
+          <p className="text-sm text-neutral-500">Describe the main thing users do (e.g., &quot;upload a document and receive a summary&quot;, &quot;book appointments and manage their calendar&quot;)</p>
           <Textarea id="coreAction" className="min-h-[100px]" {...register("coreAction")} />
           {errors.coreAction && <p className="text-sm text-red-500">{errors.coreAction.message}</p>}
         </div>

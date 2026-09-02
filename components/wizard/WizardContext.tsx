@@ -23,19 +23,21 @@ export function WizardProvider({ children }: { children: ReactNode }) {
 
   // Load from localStorage on mount
   useEffect(() => {
-    const savedData = localStorage.getItem("lexclient_wizard_data");
-    const savedStep = localStorage.getItem("lexclient_wizard_step");
-    if (savedData) {
-      try {
-        setData(JSON.parse(savedData));
-      } catch (e) {
-        console.error("Failed to parse wizard data", e);
+    queueMicrotask(() => {
+      const savedData = localStorage.getItem("lexclient_wizard_data");
+      const savedStep = localStorage.getItem("lexclient_wizard_step");
+      if (savedData) {
+        try {
+          setData(JSON.parse(savedData));
+        } catch (e) {
+          console.error("Failed to parse wizard data", e);
+        }
       }
-    }
-    if (savedStep) {
-      setCurrentStep(parseInt(savedStep, 10));
-    }
-    setIsLoaded(true);
+      if (savedStep) {
+        setCurrentStep(parseInt(savedStep, 10));
+      }
+      setIsLoaded(true);
+    });
   }, []);
 
   // Save to localStorage when data or step changes

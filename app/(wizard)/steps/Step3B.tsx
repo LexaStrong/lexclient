@@ -26,7 +26,7 @@ const paymentOptions = ["MTN MoMo", "Vodafone Cash", "AirtelTigo Money", "Visa/M
 export default function Step3B() {
   const { data, updateData, nextStep, prevStep } = useWizard();
 
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<Values>({
+  const { handleSubmit, setValue, watch, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       productTypes: data.productTypes,
@@ -50,11 +50,11 @@ export default function Step3B() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-neutral-900">Sell Products or Services</h2>
-        <p className="text-neutral-500 mt-2">Ecommerce is more than just a shop — let's make sure we build what your customers actually need.</p>
+        <p className="text-neutral-500 mt-2">Ecommerce is more than just a shop. Let&apos;s make sure we build what your customers actually need.</p>
       </div>
 
       <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-blue-800">
-        Physical product stores typically take 4–8 weeks to build. Stores with 100+ products or complex delivery rules take longer. Digital product stores (selling files or courses) are simpler and faster to launch.
+        Physical product stores typically take 4 to 8 weeks to build. Stores with 100+ products or complex delivery rules take longer. Digital product stores (selling files or courses) are simpler and faster to launch.
       </div>
 
       <div className="space-y-6">
@@ -129,7 +129,7 @@ export default function Step3B() {
         <div className="space-y-3">
           <Label className="text-base">Do you need inventory tracking?</Label>
           <RadioGroup defaultValue={data.needsInventory} onValueChange={(val) => setValue("needsInventory", val)}>
-            {["Yes — I need to track stock levels", "No — unlimited or manual tracking is fine"].map(opt => (
+            {["Yes, I need to track stock levels", "No, unlimited or manual tracking is fine"].map(opt => (
               <div key={opt} className="flex items-center space-x-2">
                 <RadioGroupItem value={opt} id={`inventory-${opt}`} />
                 <Label htmlFor={`inventory-${opt}`} className="font-normal">{opt}</Label>
