@@ -23,7 +23,13 @@ type Values = z.infer<typeof schema>;
 const prodTypesOptions = ["Physical products", "Digital downloads (ebooks/files/etc)", "Services or appointments", "Subscriptions"];
 const paymentOptions = ["MTN MoMo", "Vodafone Cash", "AirtelTigo Money", "Visa/Mastercard", "Cash on delivery"];
 
-export default function Step3B() {
+interface Step3Props {
+  onNext?: () => void;
+  onPrev?: () => void;
+  isLastSubStep?: boolean;
+}
+
+export default function Step3B({ onNext, onPrev, isLastSubStep = true }: Step3Props) {
   const { data, updateData, nextStep, prevStep } = useWizard();
 
   const { handleSubmit, setValue, watch, formState: { errors } } = useForm<Values>({
@@ -40,7 +46,19 @@ export default function Step3B() {
 
   const onSubmit = (values: Values) => {
     updateData(values);
-    nextStep();
+    if (onNext) {
+      onNext();
+    } else {
+      nextStep();
+    }
+  };
+
+  const handleBack = () => {
+    if (onPrev) {
+      onPrev();
+    } else {
+      prevStep();
+    }
   };
 
   const selectedProdTypes = watch("productTypes");
@@ -154,8 +172,10 @@ export default function Step3B() {
       </div>
 
       <div className="flex justify-between pt-4">
-        <Button type="button" variant="outline" onClick={prevStep} size="lg">Back</Button>
-        <Button type="submit" size="lg" className="px-8">Next Step</Button>
+        <Button type="button" variant="outline" onClick={handleBack} size="lg">Back</Button>
+        <Button type="submit" size="lg" className="px-8">
+          {isLastSubStep ? "Next Step" : "Continue"}
+        </Button>
       </div>
     </form>
   );

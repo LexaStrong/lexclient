@@ -18,8 +18,10 @@ import {
   Building, 
   Globe, 
   ShoppingCart, 
+  LayoutDashboard,
   Smartphone, 
   Blocks, 
+  Plug,
   Calendar, 
   LogOut,
   Sparkles
@@ -171,7 +173,11 @@ export default function AdminPage() {
       (sub.email && sub.email.toLowerCase().includes(query)) ||
       getRefNumber(sub).toLowerCase().includes(query);
 
-    const matchesGoal = selectedGoal === "all" || sub.primary_goal === selectedGoal;
+    const subGoals = Array.isArray(sub.raw_data?.goals) && sub.raw_data.goals.length > 0 
+      ? sub.raw_data.goals 
+      : [sub.primary_goal];
+
+    const matchesGoal = selectedGoal === "all" || subGoals.includes(selectedGoal as PrimaryGoal) || sub.primary_goal === selectedGoal;
 
     return matchesQuery && matchesGoal;
   });
@@ -183,9 +189,13 @@ export default function AdminPage() {
       case "ecommerce":
         return <ShoppingCart className="w-3.5 h-3.5 text-emerald-600" />;
       case "saas":
+        return <LayoutDashboard className="w-3.5 h-3.5 text-indigo-600" />;
+      case "mobile":
         return <Smartphone className="w-3.5 h-3.5 text-purple-600" />;
       case "internal":
         return <Blocks className="w-3.5 h-3.5 text-amber-600" />;
+      case "integration":
+        return <Plug className="w-3.5 h-3.5 text-teal-600" />;
       default:
         return <Sparkles className="w-3.5 h-3.5 text-slate-600" />;
     }
@@ -246,9 +256,9 @@ export default function AdminPage() {
           <div className="text-center mt-6">
             <Link 
               href="/" 
-              className="text-xs text-slate-500 hover:text-slate-300 transition-colors inline-flex items-center gap-1"
+              className="text-xs text-slate-400 hover:text-white transition-colors"
             >
-              ← Back to Discovery Wizard
+              ← Return to Client Discovery Portal
             </Link>
           </div>
         </div>
@@ -256,67 +266,64 @@ export default function AdminPage() {
     );
   }
 
-  // 2. AUTHENTICATED ADMIN DASHBOARD
+  // 2. AUTHENTICATED DASHBOARD VIEW
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Top Admin Bar */}
-      <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-30 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
+      {/* Top Admin Navbar */}
+      <header className="sticky top-0 z-40 bg-slate-900/90 border-b border-slate-800 backdrop-blur-xl px-4 sm:px-8 py-3.5">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
-                <Image
-                  src="/brand-mark.png"
-                  alt="Lextech Mark"
-                  width={24}
-                  height={24}
-                  className="w-full h-full object-contain"
-                  priority
-                />
+            <div className="w-9 h-9 rounded-xl bg-white p-1.5 flex items-center justify-center">
+              <Image
+                src="/brand-mark.png"
+                alt="Lextech Mark"
+                width={28}
+                height={28}
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <div className="font-bold text-sm text-white flex items-center gap-2">
+                Lextech Admin Portal
+                <span className="text-[10px] bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full font-semibold">
+                  Live Feed
+                </span>
               </div>
-              <div>
-                <div className="font-bold text-sm tracking-tight flex items-center gap-2">
-                  <span>Lextech Admin Portal</span>
-                  <span className="text-[10px] bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2 py-0.5 rounded-full font-mono">
-                    {submissions.length} Total
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-400 hidden sm:block">Client Discovery Intake Management</div>
+              <div className="text-[11px] text-slate-400">
+                {submissions.length} Total Client Inquiries Recorded
               </div>
-            </Link>
-            <div className="h-4 w-px bg-slate-700 hidden sm:block" />
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
             <Button
-              variant="outline"
-              size="sm"
               onClick={() => fetchSubmissions(secret)}
               disabled={loading}
-              className="border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs gap-1.5"
+              variant="outline"
+              size="sm"
+              className="border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white rounded-xl text-xs"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
-
             <Button
+              onClick={handleLogout}
               variant="ghost"
               size="sm"
-              onClick={handleLogout}
-              className="text-slate-400 hover:text-red-400 hover:bg-slate-800 text-xs gap-1.5"
+              className="text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 rounded-xl text-xs"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              Logout
+              <LogOut className="w-3.5 h-3.5 mr-1.5" />
+              Lock
             </Button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 space-y-6">
-        {/* Filters & Search Header */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="relative w-full sm:w-80">
+      {/* Main Admin Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 space-y-6">
+        {/* Controls Bar: Search & Filters */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Search by client, business, ref..."
@@ -328,7 +335,7 @@ export default function AdminPage() {
 
           <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
             <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">Filter Goal:</span>
-            {["all", "brochure", "ecommerce", "saas", "internal"].map((goal) => (
+            {["all", "brochure", "ecommerce", "saas", "mobile", "internal", "integration"].map((goal) => (
               <button
                 key={goal}
                 onClick={() => setSelectedGoal(goal)}
@@ -338,7 +345,7 @@ export default function AdminPage() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                {goal}
+                {goal === "brochure" ? "Website" : goal === "ecommerce" ? "E-commerce" : goal === "saas" ? "Web App" : goal === "mobile" ? "Mobile" : goal === "internal" ? "Internal" : goal === "integration" ? "Integrations" : "All"}
               </button>
             ))}
           </div>
@@ -361,7 +368,7 @@ export default function AdminPage() {
                   <tr>
                     <th className="py-3 px-4">Ref & Date</th>
                     <th className="py-3 px-4">Client & Business</th>
-                    <th className="py-3 px-4">Primary Goal</th>
+                    <th className="py-3 px-4">Project Goals</th>
                     <th className="py-3 px-4">Budget</th>
                     <th className="py-3 px-4">Timeline</th>
                     <th className="py-3 px-4 text-right">Actions</th>
@@ -382,6 +389,10 @@ export default function AdminPage() {
                       `Hello ${sub.full_name}, thank you for contacting Lextech Solutions regarding your project discovery (${ref}).`
                     )}`;
 
+                    const displayGoals = Array.isArray(sub.raw_data?.goals) && sub.raw_data.goals.length > 0
+                      ? sub.raw_data.goals
+                      : [sub.primary_goal || "brochure"];
+
                     return (
                       <tr key={sub.id} className="hover:bg-slate-50/80 transition-colors">
                         <td className="py-3.5 px-4 whitespace-nowrap">
@@ -398,10 +409,14 @@ export default function AdminPage() {
                           <div className="text-[11px] text-slate-400 mt-0.5">{sub.email}</div>
                         </td>
 
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-semibold capitalize">
-                            {getGoalIcon(sub.primary_goal)}
-                            <span>{sub.primary_goal}</span>
+                        <td className="py-3.5 px-4">
+                          <div className="flex flex-wrap gap-1 max-w-[220px]">
+                            {displayGoals.map((g) => (
+                              <span key={g} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 font-semibold text-[10px] capitalize border border-slate-200">
+                                {getGoalIcon(g)}
+                                <span>{g === "brochure" ? "Website" : g === "ecommerce" ? "E-commerce" : g === "saas" ? "Web App" : g === "mobile" ? "Mobile" : g === "internal" ? "Internal" : "Integrations"}</span>
+                              </span>
+                            ))}
                           </div>
                         </td>
 
@@ -525,8 +540,17 @@ export default function AdminPage() {
               </div>
 
               {/* Technical Scope Breakdown */}
-              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-2">
-                <div className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">3. Technical Scope ({activeSubmission.primary_goal})</div>
+              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">3. Technical Scope</div>
+                  <div className="flex flex-wrap gap-1">
+                    {((Array.isArray(activeSubmission.raw_data?.goals) && activeSubmission.raw_data.goals.length > 0) ? activeSubmission.raw_data.goals : [activeSubmission.primary_goal]).map((g) => (
+                      <span key={g} className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold capitalize">
+                        {g === "brochure" ? "Website" : g === "ecommerce" ? "E-commerce" : g === "saas" ? "Web App" : g === "mobile" ? "Mobile" : g === "internal" ? "Internal" : "Integrations"}
+                      </span>
+                    ))}
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-2 text-slate-800">
                   {Object.entries(activeSubmission.raw_data || {}).map(([key, value]) => {
                     if (["fullName", "email", "businessName", "phone", "location", "socialTag", "preferredContact", "businessDescription", "customerType", "discoveryChannels", "targetDate", "dateFlexible", "budgetBand", "additionalNotes", "primaryColor", "secondaryColor", "accentColor", "referenceUrls", "dislikeUrls"].includes(key)) {

@@ -193,26 +193,48 @@ export function generateProjectBriefPdf(data: WizardData, referenceNumber: strin
   );
 
   // SECTION 3: PROJECT SCOPE & OBJECTIVES
-  renderSectionHeader("3. Project Classification & Core Goal", "3");
-  let goalLabel = "Custom Project";
-  if (data.primaryGoal === "brochure") goalLabel = "Web Presence / Brochure Website (Get Found Online)";
-  if (data.primaryGoal === "ecommerce") goalLabel = "E-commerce Store (Online Sales & Payments)";
-  if (data.primaryGoal === "saas") goalLabel = "Digital Product / SaaS Platform (Web / Mobile App)";
-  if (data.primaryGoal === "internal") goalLabel = "Internal Business Tool / Custom Automation";
+  renderSectionHeader("3. Project Objectives & Technical Scope", "3");
+  const activeGoals = Array.isArray(data.goals) && data.goals.length > 0
+    ? data.goals
+    : (data.primaryGoal ? [data.primaryGoal] : ["brochure"]);
 
-  renderField("Primary Objective", goalLabel);
+  const goalLabels: Record<string, string> = {
+    brochure: "Web Presence / Company Website (Get Found Online)",
+    ecommerce: "E-commerce Store (Online Sales & Checkout)",
+    saas: "Digital Product / SaaS Platform (Web App)",
+    mobile: "Mobile Application (iOS & Android)",
+    internal: "Internal Business Tool & Workflow Automation",
+    integration: "API Integrations & Payment Gateways",
+  };
 
-  // Goal Specific Requirements
-  if (data.primaryGoal === "brochure") {
+  const formattedGoalNames = activeGoals.map(g => goalLabels[g] || g).join("\n• ");
+  renderField("Selected Project Objectives", `• ${formattedGoalNames}`);
+
+  // Goal Specific Requirements for each selected goal
+  if (activeGoals.includes("brochure")) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(accentColor[0], accentColor[1], accentColor[2]);
+    doc.text("WEBSITE SCOPE:", margin, y);
+    y += 4.5;
+
     renderTwoColumns(
-      { label: "Estimated Page Scope", value: data.pageCount || "Standard" },
+      { label: "Estimated Page Scope", value: data.pageCount || "Standard 5-page site" },
       { label: "Content Readiness", value: data.contentReady || "In progress" }
     );
     renderTwoColumns(
       { label: "Contact / Booking Form Needed", value: data.formType || "Standard contact" },
       { label: "Blog / Articles Section", value: data.needsBlog || "No" }
     );
-  } else if (data.primaryGoal === "ecommerce") {
+  }
+
+  if (activeGoals.includes("ecommerce")) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(accentColor[0], accentColor[1], accentColor[2]);
+    doc.text("E-COMMERCE SCOPE:", margin, y);
+    y += 4.5;
+
     renderTwoColumns(
       { label: "Product Types", value: data.productTypes?.join(", ") || "Physical products" },
       { label: "Estimated Product Catalog Size", value: data.productCount || "1 - 50 items" }
@@ -225,7 +247,15 @@ export function generateProjectBriefPdf(data: WizardData, referenceNumber: strin
       { label: "Delivery & Shipping Logistics", value: data.needsDelivery || "Local delivery" },
       { label: "Product Photography Status", value: data.productPhotos || "Ready" }
     );
-  } else if (data.primaryGoal === "saas") {
+  }
+
+  if (activeGoals.includes("saas")) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(accentColor[0], accentColor[1], accentColor[2]);
+    doc.text("SAAS / WEB APP SCOPE:", margin, y);
+    y += 4.5;
+
     renderTwoColumns(
       { label: "User Accounts & Authentication", value: data.userAccounts || "Yes" },
       { label: "Monetization / Payment Model", value: data.paymentModel || "Subscription" }
@@ -237,7 +267,29 @@ export function generateProjectBriefPdf(data: WizardData, referenceNumber: strin
     if (data.coreAction) {
       renderField("Core User Action / Main Functionality", data.coreAction);
     }
-  } else if (data.primaryGoal === "internal") {
+  }
+
+  if (activeGoals.includes("mobile")) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(accentColor[0], accentColor[1], accentColor[2]);
+    doc.text("MOBILE APPLICATION SCOPE:", margin, y);
+    y += 4.5;
+
+    renderTwoColumns(
+      { label: "Target Mobile Platforms", value: data.mobilePlatform || "Cross-platform (iOS & Android)" },
+      { label: "Push Notification System", value: data.needsPushNotifications || "Yes" }
+    );
+    renderField("Offline Capability Requirement", data.needsOfflineMode || "Standard caching");
+  }
+
+  if (activeGoals.includes("internal")) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(accentColor[0], accentColor[1], accentColor[2]);
+    doc.text("INTERNAL TOOL & AUTOMATION SCOPE:", margin, y);
+    y += 4.5;
+
     renderTwoColumns(
       { label: "Team / User Size", value: data.teamSize || "1 - 10 users" },
       { label: "Current Tools in Use", value: data.currentTools?.join(", ") || "Spreadsheets / Manual" }
@@ -247,6 +299,19 @@ export function generateProjectBriefPdf(data: WizardData, referenceNumber: strin
     }
     if (data.needsIntegration && data.needsIntegration !== "No") {
       renderField("Third-party Integrations Needed", `${data.needsIntegration}: ${data.integrationDetails || "To be discussed"}`);
+    }
+  }
+
+  if (activeGoals.includes("integration")) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(accentColor[0], accentColor[1], accentColor[2]);
+    doc.text("API & INTEGRATIONS SCOPE:", margin, y);
+    y += 4.5;
+
+    renderField("Selected External Services", data.externalServices?.join(", ") || "Payment gateways, WhatsApp API");
+    if (data.apiRequirements) {
+      renderField("Workflow & Integration Requirements", data.apiRequirements);
     }
   }
 

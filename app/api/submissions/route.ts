@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   try {
     const data = await request.json();
 
-    if (!data.fullName || !data.email || !data.primaryGoal) {
+    if (!data.fullName || !data.email || (!data.primaryGoal && (!data.goals || data.goals.length === 0))) {
       return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
     }
 
@@ -27,6 +27,12 @@ export async function POST(request: Request) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
       !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY.includes("placeholder"));
 
+    const goalsList = Array.isArray(data.goals) && data.goals.length > 0
+      ? data.goals
+      : (data.primaryGoal ? [data.primaryGoal] : ["brochure"]);
+
+    const primaryGoal = data.primaryGoal || goalsList[0] || "Custom Project";
+
     let rowId = crypto.randomUUID();
     let createdAt = new Date().toISOString();
     const referenceNumber = `LEX-2026-${rowId.slice(0, 8).toUpperCase()}`;
@@ -41,10 +47,14 @@ export async function POST(request: Request) {
             full_name: data.fullName,
             email: data.email,
             business_name: data.businessName || '',
-            primary_goal: data.primaryGoal,
+            primary_goal: primaryGoal,
             budget_band: data.budgetBand,
             target_date: data.dateFlexible ? 'Flexible' : data.targetDate,
-            raw_data: data, // JSONB column to store all wizard data
+            raw_data: {
+              ...data,
+              goals: goalsList,
+              primaryGoal,
+            },
           }
         ])
         .select('id, created_at')
@@ -96,7 +106,7 @@ export async function POST(request: Request) {
 
                 <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
                   <h3 style="margin-top: 0; font-size: 14px; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">Project Scope</h3>
-                  <p style="margin: 4px 0; font-size: 13px;"><strong>Primary Goal:</strong> ${data.primaryGoal}</p>
+                  <p style="margin: 4px 0; font-size: 13px;"><strong>Objectives:</strong> ${goalsList.join(", ")}</p>
                   <p style="margin: 4px 0; font-size: 13px;"><strong>Budget Band:</strong> ${data.budgetBand || 'Not specified'}</p>
                   <p style="margin: 4px 0; font-size: 13px;"><strong>Timeline:</strong> ${data.dateFlexible ? 'Flexible' : (data.targetDate || 'Flexible')}</p>
                   <p style="margin: 4px 0; font-size: 13px;"><strong>Design Style:</strong> ${data.stylePreference || 'Not specified'}</p>

@@ -186,18 +186,31 @@ export default function Step7Summary() {
 
   // Generate plain English summary
   const renderSummary = () => {
-    let projectTypeStr = "";
-    if (data.primaryGoal === "brochure") projectTypeStr = "a professional web presence to get found online";
-    if (data.primaryGoal === "ecommerce") projectTypeStr = "an e-commerce store with automated payments & order tracking";
-    if (data.primaryGoal === "saas") projectTypeStr = "a digital product / SaaS platform";
-    if (data.primaryGoal === "internal") projectTypeStr = "an internal business tool to automate operations";
+    const activeGoals = Array.isArray(data.goals) && data.goals.length > 0 
+      ? data.goals 
+      : (data.primaryGoal ? [data.primaryGoal] : []);
+
+    const goalLabels: Record<string, string> = {
+      brochure: "a company website & online presence",
+      ecommerce: "an e-commerce storefront with automated checkout",
+      saas: "a web application / SaaS platform",
+      mobile: "a native / cross-platform mobile app",
+      internal: "an internal operations management tool",
+      integration: "API and payment gateway integrations",
+    };
+
+    const formattedGoals = activeGoals.map(g => goalLabels[g] || g).join(", and ");
 
     const parts = [
-      `You're planning to build ${projectTypeStr} for ${data.businessName ? `"${data.businessName}"` : "your business"}, targeting ${data.customerType ? data.customerType.toLowerCase() : "your audience"}.`,
+      `You plan to build ${formattedGoals || "a digital solution"} for ${data.businessName ? `"${data.businessName}"` : "your business"}, targeting ${data.customerType ? data.customerType.toLowerCase() : "your audience"}.`,
     ];
 
-    if (data.primaryGoal === "ecommerce" && data.paymentMethods?.length > 0) {
-      parts.push(`You plan to accept ${data.paymentMethods.join(" and ")} and require ${data.needsInventory || "standard inventory tracking"}.`);
+    if (activeGoals.includes("ecommerce") && data.paymentMethods?.length > 0) {
+      parts.push(`You plan to accept ${data.paymentMethods.join(" and ")} and require ${data.needsInventory || "inventory management"}.`);
+    }
+
+    if (activeGoals.includes("mobile") && data.mobilePlatform) {
+      parts.push(`Your mobile target is ${data.mobilePlatform} with ${data.needsPushNotifications ? data.needsPushNotifications.toLowerCase() : "push notifications"}.`);
     }
 
     if (data.hasLogo) {
@@ -208,6 +221,10 @@ export default function Step7Summary() {
 
     return parts.join(" ");
   };
+
+  const activeGoals = Array.isArray(data.goals) && data.goals.length > 0 
+    ? data.goals 
+    : (data.primaryGoal ? [data.primaryGoal] : []);
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -232,8 +249,14 @@ export default function Step7Summary() {
         
         <div className="flex justify-between items-center py-3 border-b border-slate-100">
           <div>
-            <span className="font-semibold block text-slate-900">2. Primary Goal</span>
-            <span className="text-slate-500 text-xs mt-0.5 capitalize">{data.primaryGoal}</span>
+            <span className="font-semibold block text-slate-900">2. Project Objectives ({activeGoals.length})</span>
+            <div className="flex flex-wrap gap-1.5 mt-1">
+              {activeGoals.map(g => (
+                <span key={g} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold capitalize border border-slate-200">
+                  {g === "brochure" ? "Website" : g === "ecommerce" ? "E-commerce" : g === "saas" ? "Web App" : g === "mobile" ? "Mobile App" : g === "internal" ? "Internal Tool" : "Integrations"}
+                </span>
+              ))}
+            </div>
           </div>
           <Button variant="ghost" size="sm" onClick={() => setStep(2)} className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 text-xs font-semibold">Edit</Button>
         </div>
@@ -241,7 +264,7 @@ export default function Step7Summary() {
         <div className="flex justify-between items-center py-3 border-b border-slate-100">
           <div>
             <span className="font-semibold block text-slate-900">3. Technical Requirements</span>
-            <span className="text-slate-500 text-xs mt-0.5">Custom specifications for {data.primaryGoal}</span>
+            <span className="text-slate-500 text-xs mt-0.5">Specifications for {activeGoals.length} selected objective{activeGoals.length > 1 ? "s" : ""}</span>
           </div>
           <Button variant="ghost" size="sm" onClick={() => setStep(3)} className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 text-xs font-semibold">Edit</Button>
         </div>

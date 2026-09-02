@@ -19,7 +19,13 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-export default function Step3C() {
+interface Step3Props {
+  onNext?: () => void;
+  onPrev?: () => void;
+  isLastSubStep?: boolean;
+}
+
+export default function Step3C({ onNext, onPrev, isLastSubStep = true }: Step3Props) {
   const { data, updateData, nextStep, prevStep } = useWizard();
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<Values>({
@@ -35,7 +41,19 @@ export default function Step3C() {
 
   const onSubmit = (values: Values) => {
     updateData(values);
-    nextStep();
+    if (onNext) {
+      onNext();
+    } else {
+      nextStep();
+    }
+  };
+
+  const handleBack = () => {
+    if (onPrev) {
+      onPrev();
+    } else {
+      prevStep();
+    }
   };
 
   return (
@@ -111,8 +129,10 @@ export default function Step3C() {
       </div>
 
       <div className="flex justify-between pt-4">
-        <Button type="button" variant="outline" onClick={prevStep} size="lg">Back</Button>
-        <Button type="submit" size="lg" className="px-8">Next Step</Button>
+        <Button type="button" variant="outline" onClick={handleBack} size="lg">Back</Button>
+        <Button type="submit" size="lg" className="px-8">
+          {isLastSubStep ? "Next Step" : "Continue"}
+        </Button>
       </div>
     </form>
   );

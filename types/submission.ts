@@ -1,4 +1,4 @@
-export type PrimaryGoal = "brochure" | "ecommerce" | "saas" | "internal";
+export type PrimaryGoal = "brochure" | "ecommerce" | "saas" | "mobile" | "internal" | "integration";
 
 export type WizardData = {
   // Step 1: Business Info
@@ -6,10 +6,11 @@ export type WizardData = {
   customerType: string;
   discoveryChannels: string[];
 
-  // Step 2: Goal
-  primaryGoal: PrimaryGoal | "";
+  // Step 2: Goal (Multiple Goals Supported)
+  goals: PrimaryGoal[];
+  primaryGoal: PrimaryGoal | string;
   
-  // Step 3A: Brochure
+  // Step 3A: Brochure / Website
   logoReady: string;
   pageCount: string;
   needsBlog: string;
@@ -24,19 +25,28 @@ export type WizardData = {
   needsInventory: string;
   productPhotos: string;
 
-  // Step 3C: SaaS
+  // Step 3C: SaaS / Web App
   userAccounts: string;
   paymentModel: string;
   coreAction: string;
   needsAdmin: string;
   platform: string;
 
-  // Step 3D: Internal Tool
+  // Step 3D: Internal Tool & Automation
   currentTools: string[];
   teamSize: string;
   painfulTask: string;
   needsIntegration: string;
   integrationDetails: string;
+
+  // Step 3E: Mobile App (iOS / Android)
+  mobilePlatform: string;
+  needsPushNotifications: string;
+  needsOfflineMode: string;
+
+  // Step 3F: API & Integrations
+  externalServices: string[];
+  apiRequirements: string;
 
   // Step 4: Branding
   hasLogo: string;
@@ -69,6 +79,7 @@ export const initialWizardData: WizardData = {
   businessDescription: "",
   customerType: "",
   discoveryChannels: [],
+  goals: [],
   primaryGoal: "",
   
   logoReady: "",
@@ -96,6 +107,13 @@ export const initialWizardData: WizardData = {
   needsIntegration: "",
   integrationDetails: "",
 
+  mobilePlatform: "",
+  needsPushNotifications: "",
+  needsOfflineMode: "",
+
+  externalServices: [],
+  apiRequirements: "",
+
   hasLogo: "",
   logoUrl: "",
   logoFileName: "",
@@ -119,3 +137,4 @@ export const initialWizardData: WizardData = {
   location: "",
   socialTag: "",
 };
+
