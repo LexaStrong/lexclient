@@ -1,5 +1,17 @@
--- Create the submissions table
-CREATE TABLE submissions (
+-- =======================================================
+-- LEXTECH SOLUTIONS - COMPLETE RESET & RECREATE SCRIPT
+-- =======================================================
+
+-- STEP 1: FORCE DELETE / DROP EVERYTHING RELATED TO SUBMISSIONS
+DROP TRIGGER IF EXISTS on_submission_created ON public.submissions;
+DROP POLICY IF EXISTS "Allow public inserts" ON public.submissions;
+DROP POLICY IF EXISTS "Allow service role full access" ON public.submissions;
+DROP INDEX IF EXISTS idx_submissions_created_at;
+DROP INDEX IF EXISTS idx_submissions_ref;
+DROP TABLE IF EXISTS public.submissions CASCADE;
+
+-- STEP 2: RECREATE THE SUBMISSIONS TABLE FROM SCRATCH
+CREATE TABLE public.submissions (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   reference_number text,
   status text DEFAULT 'New' NOT NULL, -- 'New', 'Contacted', 'In Progress', 'Won', 'Closed'
@@ -13,17 +25,21 @@ CREATE TABLE submissions (
   raw_data jsonb NOT NULL -- Stores the entire form response exactly as submitted
 );
 
--- Index for speedy lookups by reference number & created_at
-CREATE INDEX IF NOT EXISTS idx_submissions_created_at ON submissions (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_submissions_ref ON submissions (reference_number);
+-- STEP 3: CREATE SPEED & SEARCH INDEXES
+CREATE INDEX idx_submissions_created_at ON public.submissions (created_at DESC);
+CREATE INDEX idx_submissions_ref ON public.submissions (reference_number);
 
--- Turn on Row Level Security (RLS)
-ALTER TABLE submissions ENABLE ROW LEVEL SECURITY;
+-- STEP 4: ENABLE ROW LEVEL SECURITY (RLS)
+ALTER TABLE public.submissions ENABLE ROW LEVEL SECURITY;
 
--- Allow anonymous inserts (so public users can submit the form)
-CREATE POLICY "Allow public inserts" ON submissions
+-- STEP 5: PERMIT ANONYMOUS INTAKE INSERTS FROM DISCOVERY WIZARD
+CREATE POLICY "Allow public inserts" ON public.submissions
   FOR INSERT
   WITH CHECK (true);
 
--- Allow admins to read all (uses service_role key which bypasses RLS)
-
+-- STEP 6: PERMIT SERVICE ROLE COMPLETE ACCESS FOR ADMIN DASHBOARD
+CREATE POLICY "Allow service role full access" ON public.submissions
+  FOR ALL
+  TO service_role
+  USING (true)
+  WITH CHECK (true);

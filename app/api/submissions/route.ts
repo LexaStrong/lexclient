@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin } from '@/lib/supabase';
 import { Resend } from 'resend';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     }
 
     const resendApiKey = process.env.RESEND_API_KEY;
-    const resend = (resendApiKey && resendApiKey !== 're_YOUR_RESEND_KEY_HERE') 
+    const resend = (resendApiKey && !resendApiKey.includes('your_api_key') && !resendApiKey.includes('YOUR_RESEND_KEY')) 
       ? new Resend(resendApiKey) 
       : null;
 
@@ -29,13 +29,15 @@ export async function POST(request: Request) {
 
     let rowId = crypto.randomUUID();
     let createdAt = new Date().toISOString();
+    const referenceNumber = `LEX-2026-${rowId.slice(0, 8).toUpperCase()}`;
 
     if (hasSupabaseConfig) {
-      // 1. Save to Supabase and retrieve generated row
-      const { data: insertedRow, error: dbError } = await supabase
+      // 1. Save to Supabase and retrieve generated row (using server admin client)
+      const { data: insertedRow, error: dbError } = await supabaseAdmin
         .from('submissions')
         .insert([
           {
+            reference_number: referenceNumber,
             full_name: data.fullName,
             email: data.email,
             business_name: data.businessName || '',
@@ -65,8 +67,6 @@ export async function POST(request: Request) {
       console.warn("⚠️ No Supabase credentials configured in .env.local. Running in local demo mode.");
     }
 
-    const referenceNumber = `LEX-2026-${rowId.slice(0, 8).toUpperCase()}`;
-
     // 2. Send Emails via Resend (if configured)
     if (resend) {
       // 2A. Team Alert Email
@@ -88,10 +88,10 @@ export async function POST(request: Request) {
                   <h3 style="margin-top: 0; font-size: 14px; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">Client Contact</h3>
                   <p style="margin: 4px 0; font-size: 13px;"><strong>Name:</strong> ${data.fullName}</p>
                   <p style="margin: 4px 0; font-size: 13px;"><strong>Email:</strong> <a href="mailto:${data.email}" style="color: #2563eb;">${data.email}</a></p>
-                  <p style="margin: 4px 0; font-size: 13px;"><strong>Phone / WhatsApp:</strong> <a href="https://wa.me/${data.phone.replace(/[^0-9]/g, '')}" style="color: #16a34a;">${data.phone}</a></p>
+                  <p style="margin: 4px 0; font-size: 13px;"><strong>Phone / WhatsApp:</strong> <a href="https://wa.me/${(data.phone || '').replace(/[^0-9]/g, '')}" style="color: #16a34a;">${data.phone || 'Not provided'}</a></p>
                   <p style="margin: 4px 0; font-size: 13px;"><strong>Business:</strong> ${data.businessName || 'N/A'}</p>
                   <p style="margin: 4px 0; font-size: 13px;"><strong>Location:</strong> ${data.location || 'N/A'}</p>
-                  <p style="margin: 4px 0; font-size: 13px;"><strong>Preferred Contact:</strong> ${data.preferredContact}</p>
+                  <p style="margin: 4px 0; font-size: 13px;"><strong>Preferred Contact:</strong> ${data.preferredContact || 'Email / WhatsApp'}</p>
                 </div>
 
                 <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
                 <h3 style="font-size: 15px; color: #0f172a; margin-top: 24px; margin-bottom: 8px;">What happens next?</h3>
                 <ol style="padding-left: 20px; margin: 0; color: #475569;">
                   <li style="margin-bottom: 8px;"><strong>Review:</strong> Our technical team will review your requirements against our technology blueprints.</li>
-                  <li style="margin-bottom: 8px;"><strong>Discovery Follow-up:</strong> We will reach out via <strong>${data.preferredContact}</strong> within 1 business day.</li>
+                  <li style="margin-bottom: 8px;"><strong>Discovery Follow-up:</strong> We will reach out via <strong>${data.preferredContact || 'Email or WhatsApp'}</strong> within 1 business day.</li>
                   <li style="margin-bottom: 8px;"><strong>Custom Scope:</strong> We'll present a tailored solution architecture and transparent quote.</li>
                 </ol>
 
@@ -170,7 +170,8 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Submission API Error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    const errorMessage = error instanceof Error ? error.message : "Internal server error";
+    return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
 
