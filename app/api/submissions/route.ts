@@ -182,7 +182,7 @@ export async function GET(request: Request) {
   const expectedSecret = process.env.TEAM_API_SECRET || "lextech_secure_team_token_2026";
 
   if (!secret || secret !== expectedSecret) {
-    return NextResponse.json({ error: "Unauthorized. Missing or invalid secret token." }, { status: 401 });
+    return NextResponse.json({ error: "Wrong Password." }, { status: 401 });
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;

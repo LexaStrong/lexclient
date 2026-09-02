@@ -56,7 +56,10 @@ export default function AdminPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Authentication failed.");
+        if (res.status === 401) {
+          throw new Error("Wrong Password.");
+        }
+        throw new Error(data.error || "Wrong Password.");
       }
 
       setSubmissions(data.enquiries || []);
@@ -64,7 +67,7 @@ export default function AdminPage() {
       sessionStorage.setItem("lextech_admin_secret", tokenToUse);
       toast.success("Submissions loaded successfully");
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to load submissions";
+      const message = err instanceof Error ? err.message : "Wrong Password.";
       console.error("Admin fetch error:", err);
       toast.error(message);
       setIsAuthenticated(false);
@@ -87,7 +90,7 @@ export default function AdminPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!secret.trim()) {
-      toast.error("Please enter the team access secret");
+      toast.error("Please enter your password");
       return;
     }
     fetchSubmissions(secret.trim());
@@ -211,18 +214,18 @@ export default function AdminPage() {
               </div>
             </div>
             <h1 className="text-2xl font-bold text-white tracking-tight">Team Admin Portal</h1>
-            <p className="text-sm text-slate-400 mt-1">Enter your team secret token to view client inquiries</p>
+            <p className="text-sm text-slate-400 mt-1">Enter your admin password to view client inquiries</p>
           </div>
 
           <Card className="bg-slate-800/90 border-slate-700/80 p-6 rounded-2xl shadow-2xl backdrop-blur-xl">
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-blue-400" /> Team Access Secret
+                  <Lock className="w-3.5 h-3.5 text-blue-400" /> Admin Password
                 </label>
                 <Input
                   type="password"
-                  placeholder="Enter secret token..."
+                  placeholder="Enter password..."
                   value={secret}
                   onChange={(e) => setSecret(e.target.value)}
                   className="bg-slate-900/80 border-slate-700 text-white placeholder:text-slate-500 focus:border-blue-500"
