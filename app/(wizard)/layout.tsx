@@ -10,6 +10,8 @@ export default function WizardLayout({
 }) {
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233535548343";
 
+  const cleanWhatsappNumber = whatsappNumber.replace(/[^0-9]/g, "");
+
   return (
     <div className="min-h-screen relative overflow-hidden bg-slate-50 flex flex-col justify-between">
       {/* Dynamic Background Gradients */}
@@ -21,20 +23,20 @@ export default function WizardLayout({
 
       {/* Top Header Navigation */}
       <header className="relative z-20 border-b border-slate-200/80 bg-white/75 backdrop-blur-md sticky top-0">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <a
               href="https://lextechgh.vercel.app/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-3 py-1.5 rounded-full transition-all"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-3 py-1.5 rounded-full transition-all shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Main Site</span>
             </a>
 
-            <div className="h-4 w-px bg-slate-300 hidden sm:block" />
+            <div className="h-4 w-px bg-slate-300 hidden sm:block shrink-0" />
 
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center p-1.5 shadow-xs transition-transform group-hover:scale-105">
+            <Link href="/" className="flex items-center gap-2.5 group min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center p-1.5 shadow-xs transition-transform group-hover:scale-105 shrink-0">
                 <Image
                   src="/brand-mark.png"
                   alt="Lextech Mark"
@@ -44,31 +46,33 @@ export default function WizardLayout({
                   priority
                 />
               </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-900 text-sm tracking-tight leading-tight">
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="font-bold text-slate-900 text-sm tracking-tight leading-tight truncate">
                     Lextech Solutions
                   </span>
-                  <span className="text-[9px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-1.5 py-0.5 rounded hidden sm:inline-block">
+                  <span className="text-[9px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-1.5 py-0.5 rounded hidden sm:inline-block shrink-0">
                     Discovery
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-500 font-medium">
+                <span className="text-[10px] text-slate-500 font-medium truncate sm:whitespace-normal">
                   Technology that works. Partners you can trust.
                 </span>
               </div>
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <a
-              href={`https://wa.me/+${whatsappNumber}?text=Hi%20Lextech%2C%20I'm%20filling%20out%20the%20project%20discovery%20form%20and%20had%20a%20question.`}
+              href={`https://wa.me/${cleanWhatsappNumber}?text=Hi%20Lextech%2C%20I'm%20filling%20out%20the%20project%20discovery%20form%20and%20had%20a%20question.`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-3 py-1.5 rounded-full transition-all shadow-xs"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-3 py-1.5 rounded-full transition-all shadow-xs whitespace-nowrap shrink-0"
             >
-              <MessageCircle className="w-3.5 h-3.5 fill-emerald-600/20" />
-              <span className="hidden sm:inline">Need help?</span> WhatsApp Us
+              <MessageCircle className="w-3.5 h-3.5 fill-emerald-600/20 shrink-0" />
+              <span>
+                <span className="hidden sm:inline">Need help? </span>WhatsApp Us
+              </span>
             </a>
           </div>
         </div>
@@ -112,7 +116,7 @@ export default function WizardLayout({
       {/* Floating WhatsApp Quick Action */}
       <div className="fixed bottom-6 right-6 z-40">
         <a
-          href={`https://wa.me/+${whatsappNumber}?text=Hi%20Lextech%2C%20I'm%20using%20the%20discovery%20portal%20and%20would%20like%20assistance.`}
+          href={`https://wa.me/${cleanWhatsappNumber}?text=Hi%20Lextech%2C%20I'm%20using%20the%20discovery%20portal%20and%20would%20like%20assistance.`}
           target="_blank"
           rel="noopener noreferrer"
           className="group flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-full shadow-lg shadow-emerald-600/30 hover:shadow-xl hover:scale-105 transition-all duration-300"
